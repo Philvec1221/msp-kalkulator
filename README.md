@@ -1,73 +1,118 @@
-# Welcome to your Lovable project
+# MSP Kalkulator
 
-## Project info
+Ein Preiskalkulator für Managed Service Provider, erstellt mit React, TypeScript und Supabase.
 
-**URL**: https://lovable.dev/projects/9a46665b-9cb4-475e-bfc6-fe1f9359a18a
+## Technologien
 
-## How can I edit this code?
+- **Vite** + **TypeScript**
+- **React** + **React Router**
+- **shadcn/ui** + **Tailwind CSS**
+- **Supabase** (Datenbank + Auth)
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## Lokale Entwicklung
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/9a46665b-9cb4-475e-bfc6-fe1f9359a18a) and start prompting.
+### Voraussetzungen
 
-Changes made via Lovable will be committed automatically to this repo.
+- Node.js (>= 18)
+- npm oder bun
+- Docker (für lokales Supabase)
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### 1. Repository klonen
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+git clone <REPO_URL>
+cd msp-kalkulator
+npm install
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### 2. Umgebungsvariablen konfigurieren
 
-# Step 3: Install the necessary dependencies.
-npm i
+```sh
+cp .env.example .env.local
+```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+Dann `.env.local` mit den richtigen Werten befüllen (siehe Optionen unten).
+
+### 3. Entwicklungsserver starten
+
+```sh
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Die App läuft dann auf **http://localhost:8080**.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+> **Hinweis:** Im Entwicklungsmodus ist die Authentifizierung automatisch deaktiviert (kein Login nötig).
 
-**Use GitHub Codespaces**
+---
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Supabase konfigurieren
 
-## What technologies are used for this project?
+### Option A: Supabase Cloud
 
-This project is built with:
+Zugangsdaten aus dem Supabase-Dashboard unter **Settings → API**:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```env
+VITE_SUPABASE_URL="https://dein-project-id.supabase.co"
+VITE_SUPABASE_PUBLISHABLE_KEY="dein-anon-key"
+```
 
-## How can I deploy this project?
+### Option B: Lokales Supabase (Docker Compose)
 
-Simply open [Lovable](https://lovable.dev/projects/9a46665b-9cb4-475e-bfc6-fe1f9359a18a) and click on Share -> Publish.
+Supabase selbst hosten mit Docker:
 
-## Can I connect a custom domain to my Lovable project?
+```sh
+# Supabase Docker Compose herunterladen
+git clone https://github.com/supabase/supabase
+cd supabase/docker
+cp .env.example .env
+docker compose up -d
+```
 
-Yes, you can!
+Dann in `.env.local`:
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+```env
+VITE_SUPABASE_URL="http://localhost:8000"
+VITE_SUPABASE_PUBLISHABLE_KEY="<ANON_KEY aus supabase/docker/.env>"
+```
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Den `ANON_KEY` findest du in der `.env`-Datei des Supabase Docker-Verzeichnisses.
+
+Studio läuft auf **http://localhost:3000** (Login: `supabase` / `this_password_is_insecure_and_should_be_updated`).
+
+### Option C: Supabase CLI (lokale Entwicklung)
+
+```sh
+npm install -g supabase
+supabase start
+```
+
+Anschließend mit `supabase status` die lokalen Zugangsdaten abrufen:
+
+```env
+VITE_SUPABASE_URL="http://localhost:54321"
+VITE_SUPABASE_PUBLISHABLE_KEY="<anon key aus supabase status>"
+```
+
+---
+
+## Datenbankmigrationen
+
+```sh
+# Alle Migrationen auf die lokale DB anwenden
+supabase db push
+
+# Neue Migration erstellen
+supabase migration new meine-migration
+```
+
+---
+
+## Build
+
+```sh
+npm run build
+```
+
+Die fertigen Dateien liegen in `dist/`.
