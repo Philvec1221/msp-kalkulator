@@ -539,21 +539,15 @@ export type Database = {
     }
     Functions: {
       get_current_user_role: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
-      make_user_admin: {
-        Args: { user_email: string }
-        Returns: undefined
-      }
-      setup_admin_user: {
-        Args: { user_email: string }
-        Returns: undefined
-      }
+      make_user_admin: { Args: { user_email: string }; Returns: undefined }
+      setup_admin_user: { Args: { user_email: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
