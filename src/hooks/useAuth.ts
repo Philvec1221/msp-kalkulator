@@ -10,7 +10,39 @@ interface UserProfile {
   updated_at: string;
 }
 
+const DEV_BYPASS = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true';
+
+const DEV_USER = {
+  id: 'dev-user-id',
+  email: 'dev@vectano.de',
+  app_metadata: {},
+  user_metadata: {},
+  aud: 'authenticated',
+  created_at: new Date().toISOString(),
+} as unknown as User;
+
+const DEV_PROFILE: UserProfile = {
+  id: 'dev-user-id',
+  email: 'dev@vectano.de',
+  role: 'admin',
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
 export const useAuth = () => {
+  if (DEV_BYPASS) {
+    return {
+      user: DEV_USER,
+      session: null,
+      profile: DEV_PROFILE,
+      loading: false,
+      signOut: async () => {},
+      createUser: async () => ({ data: null, error: null }),
+      isAuthenticated: true,
+      isAdmin: true,
+    };
+  }
+
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
