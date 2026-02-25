@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+declare const __DEV_BYPASS_AUTH__: boolean;
+
 interface UserProfile {
   id: string;
   email: string;
@@ -9,8 +11,6 @@ interface UserProfile {
   created_at: string;
   updated_at: string;
 }
-
-const DEV_BYPASS = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true';
 
 const DEV_USER = {
   id: 'dev-user-id',
@@ -30,33 +30,20 @@ const DEV_PROFILE: UserProfile = {
 };
 
 export const useAuth = () => {
-  if (DEV_BYPASS) {
-    return {
-      user: DEV_USER,
-      session: null,
-      profile: DEV_PROFILE,
-      loading: false,
-      signOut: async () => {},
-      createUser: async () => ({ data: null, error: null }),
-      isAuthenticated: true,
-      isAdmin: true,
-    };
-  }
-
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(__DEV_BYPASS_AUTH__ ? DEV_USER : null);
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<UserProfile | null>(__DEV_BYPASS_AUTH__ ? DEV_PROFILE : null);
+  const [loading, setLoading] = useState(!__DEV_BYPASS_AUTH__);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
+    if (__DEV_BYPASS_AUTH__) return;
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        
+
         if (session?.user) {
-          // Fetch user profile
           setTimeout(() => {
             fetchUserProfile(session.user.id);
           }, 0);
@@ -67,11 +54,10 @@ export const useAuth = () => {
       }
     );
 
-    // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
-      
+
       if (session?.user) {
         fetchUserProfile(session.user.id);
       }
@@ -101,6 +87,7 @@ export const useAuth = () => {
   };
 
   const signOut = async () => {
+    if (__DEV_BYPASS_AUTH__) return;
     const { error } = await supabase.auth.signOut();
     if (error) {
       console.error("Error signing out:", error);
@@ -112,7 +99,6 @@ export const useAuth = () => {
       throw new Error('Nur Admins können neue Nutzer anlegen');
     }
 
-    // Use Supabase admin API - this requires service role key
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -129,6 +115,6 @@ export const useAuth = () => {
     signOut,
     createUser,
     isAuthenticated: !!user,
-    isAdmin: profile?.role === 'admin',
+    isAdmin: __DEV_BYPASS_AUTH__ ? true : profile?.role === 'admin',
   };
 };

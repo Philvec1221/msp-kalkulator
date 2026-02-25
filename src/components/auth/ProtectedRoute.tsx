@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 
+declare const __DEV_BYPASS_AUTH__: boolean;
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requireAdmin?: boolean;
@@ -12,23 +14,24 @@ export const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRout
   const { user, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
 
-  if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true') {
-    return <>{children}</>;
-  }
-
   useEffect(() => {
+    if (__DEV_BYPASS_AUTH__) return;
     if (!loading) {
       if (!user) {
         navigate("/auth");
         return;
       }
-      
+
       if (requireAdmin && !isAdmin) {
         navigate("/");
         return;
       }
     }
   }, [user, loading, isAdmin, requireAdmin, navigate]);
+
+  if (__DEV_BYPASS_AUTH__) {
+    return <>{children}</>;
+  }
 
   if (loading) {
     return (
